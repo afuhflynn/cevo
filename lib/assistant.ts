@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
-import { db } from "./prisma";
 import {
   ASSISTANT_OPERATIONS,
-  type AssistantOperation,
   ASSISTANT_PROMPT_VERSION,
+  type AssistantOperation,
 } from "./assistant-prompts";
+import { db } from "./prisma";
 
 export const ASSISTANT_MAX_INPUT_CHARS = 12_000;
 export const ASSISTANT_STREAM_TIMEOUT_MS = 90_000;
@@ -31,12 +31,14 @@ export const ASSISTANT_ALLOWED_OUTPUT_CHARS: Record<
   tone: 2000,
   polish: 2000,
   review: 1500,
+  ask: 1500,
 };
 
 const FALLBACK_RATE_PER_1K: Record<AssistantOperation, number> = {
   tone: 2,
   polish: 2,
   review: 3,
+  ask: 3,
 };
 
 export function normalizeAssistantText(text: string): string {
@@ -117,6 +119,12 @@ export async function ensureAssistantPricingRows(): Promise<void> {
     {
       operationType: "assistant_review",
       displayName: "Assistant consistency review",
+      creditCost: 3,
+      defaultModel: "openrouter-default",
+    },
+    {
+      operationType: "assistant_ask",
+      displayName: "Assistant chat answer",
       creditCost: 3,
       defaultModel: "openrouter-default",
     },
@@ -327,6 +335,14 @@ export function isAssistantOperationValue(
   return (
     typeof value === "string" &&
     (ASSISTANT_OPERATIONS as readonly string[]).includes(value)
+  );
+}
+
+export function assistantChatModel(): string {
+  return (
+    process.env["OPENROUTER_CHAT_MODEL"] ??
+    process.env["OPENROUTER_DRAFT_MODEL"] ??
+    "deepseek/deepseek-v4.1-flash-1017"
   );
 }
 

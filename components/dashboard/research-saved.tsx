@@ -50,7 +50,7 @@ export function SavedSourcesPanel({
           {visible.map((g) => (
             <li key={g.projectId}>
               <Link
-                href={`/dashboard/projects/${g.projectId}/workspace`}
+                href={`/projects/${g.projectId}/workspace`}
                 className="group flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-muted/60"
               >
                 <span

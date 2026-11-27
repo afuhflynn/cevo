@@ -118,3 +118,25 @@ Use **Inngest** for all durable background workflows.
 ### Rule
 **Never run `pnpm build`, `npm run build`, or any build command.**
 - Verification, typechecking, and linting are performed via targeted checks (`biome check`, TypeScript language service / IDE checks, unit and integration tests) rather than triggering full production builds during active iterative development.
+
+---
+
+## 10. ADR-010: Workspace Editor Full Rework (2026-11-19) — Deviation from Spec 0021
+
+### Context
+`docs/specs/0021-workspace-future-pages-guardrails.md` froze the workspace editor ("reuse, no restyle") on the premise that the existing Tiptap setup was coherent. The shipped UI contradicted that: emoji text buttons, `window.prompt/alert/confirm` for citations/links/deletes, no font family/size/line-spacing/indent/caption controls, and a cramped unresponsive shell. The approved target mock required a modern 3-panel academic workspace. Plan `docs/plans/workspace-editor-rework/plan.md` (user-approved 2026-11-19, assistant-first rail, free+warn fonts, heuristic grouping, Tiptap confirmed).
+
+### Decision
+Supersede 0021 **for the workspace page only** (all other guardrails — shadcn-only, skeleton/empty/alert patterns, motion allow-list — stay enforced):
+- Keep **Tiptap v3 + ProseMirror JSON** (ADR-004 upheld; package now `^3.34.0`) and extend with first-party + local extensions only: TextStyle, FontFamily, FontSize, Color, Highlight (multicolor), LineHeight, Indent, CharacterCount, Focus, Typography, captioned Image (`figure/figcaption`, `fileId` back-ref, signed-src refresh), PageBreak.
+- Paper-continuous canvas (no paginated emulation; pagination belongs to export). Outline groups derived heuristically from titles (`groupTreeForOutline`); no `section.kind` migration. Preview/Export buttons reuse existing review/export tabs and jobs — no new export engine. No new AI ops/models; quick actions map to existing `tone/polish/review` + research tab.
+- Zero native dialogs workspace-wide (`window.prompt/alert/confirm` grep-clean); tooltips on every icon-only control; resizable desktop 3-panel + Sheet drawers on small screens.
+
+### Alternatives Considered
+- *Obey the 0021 freeze:* rejected — would preserve the exact defects the rebuild was commissioned to remove.
+- *Switch to Lexical/Slate/BlockNote:* rejected — evaluated in plan §2.1; Tiptap is installed, JSON-native, and cheapest to extend.
+- *Add `section.kind` migration for outline groups:* rejected — heuristic covers titles with a Chapters fallback; promotable later.
+
+### Consequences
+- `components/workspace/*`, `lib/editor-extensions.ts`, `app/globals.css` (`.ws-*` paper system) rewritten; API contracts and `prisma/` untouched.
+- Follow-ups live in the plan: authenticated 6-viewport pixel sweep, template-compliance lock point for free formatting, export-fidelity slice for image `fileId` resolution.

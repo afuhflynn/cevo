@@ -20,9 +20,30 @@ export const CitationMark = Mark.create({
   inclusive: false,
   addAttributes() {
     return {
-      sourceId: { default: null, parseHTML: (el: HTMLElement) => el.getAttribute("data-source-id"), renderHTML: (attrs: Record<string, unknown>) => (attrs["sourceId"] ? { "data-source-id": attrs["sourceId"] as string } : {}) },
-      freeText: { default: null, parseHTML: (el: HTMLElement) => el.getAttribute("data-free-text"), renderHTML: (attrs: Record<string, unknown>) => (attrs["freeText"] ? { "data-free-text": attrs["freeText"] as string } : {}) },
-      anchorId: { default: null, parseHTML: (el: HTMLElement) => el.getAttribute("data-anchor-id"), renderHTML: (attrs: Record<string, unknown>) => (attrs["anchorId"] ? { "data-anchor-id": attrs["anchorId"] as string } : {}) },
+      sourceId: {
+        default: null,
+        parseHTML: (el: HTMLElement) => el.getAttribute("data-source-id"),
+        renderHTML: (attrs: Record<string, unknown>) =>
+          attrs["sourceId"]
+            ? { "data-source-id": attrs["sourceId"] as string }
+            : {},
+      },
+      freeText: {
+        default: null,
+        parseHTML: (el: HTMLElement) => el.getAttribute("data-free-text"),
+        renderHTML: (attrs: Record<string, unknown>) =>
+          attrs["freeText"]
+            ? { "data-free-text": attrs["freeText"] as string }
+            : {},
+      },
+      anchorId: {
+        default: null,
+        parseHTML: (el: HTMLElement) => el.getAttribute("data-anchor-id"),
+        renderHTML: (attrs: Record<string, unknown>) =>
+          attrs["anchorId"]
+            ? { "data-anchor-id": attrs["anchorId"] as string }
+            : {},
+      },
     };
   },
   parseHTML() {
@@ -31,7 +52,14 @@ export const CitationMark = Mark.create({
   renderHTML({ HTMLAttributes }: { HTMLAttributes: Record<string, unknown> }) {
     const free = (HTMLAttributes["freeText"] as string | null) ?? "";
     const label = free ? free.slice(0, 40) : "Source";
-    return ["cite", mergeAttributes(HTMLAttributes, { "data-citation": "true", class: "cevo-citation" }), `(${label})`];
+    return [
+      "cite",
+      mergeAttributes(HTMLAttributes, {
+        "data-citation": "true",
+        class: "ws-citation",
+      }),
+      `(${label})`,
+    ];
   },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   addCommands(): any {
@@ -40,7 +68,10 @@ export const CitationMark = Mark.create({
         (attrs: CitationAttrs) =>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ({ commands }: any) =>
-          commands.setMark(this.name, attrs as unknown as Record<string, unknown>),
+          commands.setMark(
+            this.name,
+            attrs as unknown as Record<string, unknown>,
+          ),
       unsetCitation:
         () =>
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

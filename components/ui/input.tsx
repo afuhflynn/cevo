@@ -1,8 +1,18 @@
-import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import { cn } from "cn";
+import type * as React from "react";
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+type InputProps = React.ComponentProps<"input"> & {
+  onValueChange?: (value: string, details: unknown) => void;
+};
+
+function Input({
+  className,
+  type,
+  onChange,
+  onValueChange,
+  ...props
+}: InputProps) {
   return (
     <InputPrimitive
       type={type}
@@ -12,6 +22,14 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         className,
       )}
       {...props}
+      onValueChange={(value, details) => {
+        onChange?.({
+          target: { value },
+          currentTarget: { value },
+          nativeEvent: details.event,
+        } as unknown as React.ChangeEvent<HTMLInputElement>);
+        onValueChange?.(value, details);
+      }}
     />
   );
 }

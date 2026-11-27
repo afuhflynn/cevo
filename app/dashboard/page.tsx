@@ -147,7 +147,7 @@ export default async function DashboardHomePage() {
               return (
                 <li key={p.id}>
                   <Link
-                    href={`/dashboard/projects/${p.id}`}
+                    href={`/projects/${p.id}/workspace`}
                     className="flex items-center gap-4 rounded-2xl border border-border bg-card px-4 py-4 transition-colors hover:border-primary/40 sm:px-5"
                   >
                     <span

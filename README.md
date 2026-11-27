@@ -156,7 +156,71 @@ ARCJET_KEY="ajkey_..."
 
 ---
 
-## 7. Project Documentation Index
+## 7. Testing & Verification
+
+```bash
+# Type checking
+pnpm typecheck
+
+# Formatting / lint (targeted; full lint has pre-existing .agents/ diagnostics)
+pnpm exec biome check components/workspace lib/workspace-*.test.ts
+
+# Full test suite
+pnpm test
+
+# Single test file
+pnpm exec vitest run lib/workspace-validation.test.ts
+```
+
+Do **not** run `pnpm build` during active development (see rule #3 in §4). A production build is run by the deploy pipeline:
+
+```bash
+pnpm build   # prisma contract emit + next build
+```
+
+---
+
+## 8. Deployment
+
+The workspace route (`/projects/[id]/workspace`) builds as a dynamic server-rendered route. Background exports and file processing run through Inngest durable workflows, which require a worker host capable of long-running execution (not pure edge/serverless one-shot functions).
+
+### On Vercel
+- Connect the repository and import the project.
+- Add all `[REQUIRED]` variables from `.env.example` as project environment variables.
+- `DATABASE_URL` must point to a PostgreSQL instance reachable from Vercel Functions.
+- `S3_*` variables must point to an S3-compatible bucket with short-lived presigned URLs.
+- Inngest requires a durable execution target; configure the Inngest CLI or a dedicated worker host per the Inngest docs — long-running export workflows will not complete on a one-shot serverless function.
+- Fapshi live credentials (`FAPSHI_API_KEY`, `FAPSHI_API_USER`, `FAPSHI_WEBHOOK_SECRET`) are required for real MTN Mobile Money / Orange Money collections. A development simulator is available but must never be mistaken for live processing.
+
+### Database
+```bash
+# Local dev
+docker compose up -d           # PostgreSQL 15 on port 5432
+npx prisma db push             # push schema to dev database
+
+# Migrations (production)
+npx prisma migrate deploy
+```
+
+Never casually edit production database state; use migrations and review before applying.
+
+---
+
+## 9. Admin Account Provisioning
+
+Admin access is role-based on the `User`/`StudentProfile` records. Provision a super admin by setting the `role` field to `SUPER_ADMIN` (or `ADMIN`) directly on the user record in the database, then signing in through the normal auth flow. Admin routes (`/admin/*`) are server-side authorized — hidden navigation is not a security boundary.
+
+---
+
+## 10. Backup & Recovery
+
+- **Database:** Use your PostgreSQL provider's automated backups / point-in-time recovery (e.g. Neon branches, Supabase backups, RDS snapshots). Test restore quarterly.
+- **Object storage:** Enable versioning on the S3-compatible bucket; private student files are not re-derivable from the database.
+- **Inngest jobs:** Failed export/extraction jobs are visible in the admin `/admin/jobs` page and support safe retry for eligible failures. Retry is idempotent where required.
+
+---
+
+## 11. Project Documentation Index
 
 Comprehensive engineering and product documentation is available in [`/docs`](file:///home/afuhflynn/Projects/FlynnSphere/cevo/docs):
 

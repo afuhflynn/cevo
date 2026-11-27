@@ -42,13 +42,21 @@ export function countWordsFromTiptap(content: unknown): number {
   return countWordsFromText(text);
 }
 
-export function extractHeadings(content: unknown): { level: number; text: string }[] {
+export function extractHeadings(
+  content: unknown,
+): { level: number; text: string }[] {
   const out: { level: number; text: string }[] = [];
   function walk(node: unknown) {
     if (!node || typeof node !== "object") return;
     const n = node as Record<string, unknown>;
-    if (n["type"] === "heading" && typeof n["attrs"] === "object" && n["attrs"] !== null) {
-      const level = Number((n["attrs"] as Record<string, unknown>)["level"] ?? 1);
+    if (
+      n["type"] === "heading" &&
+      typeof n["attrs"] === "object" &&
+      n["attrs"] !== null
+    ) {
+      const level = Number(
+        (n["attrs"] as Record<string, unknown>)["level"] ?? 1,
+      );
       const text = textFromTiptapNode(n).trim();
       if (text) out.push({ level: Math.min(3, Math.max(1, level)), text });
     }
@@ -62,7 +70,14 @@ export function extractHeadings(content: unknown): { level: number; text: string
 }
 
 export function buildTree(
-  rows: { id: string; parentId: string | null; orderIndex: number; title: string; isCompleted: boolean; wordCount: number }[],
+  rows: {
+    id: string;
+    parentId: string | null;
+    orderIndex: number;
+    title: string;
+    isCompleted: boolean;
+    wordCount: number;
+  }[],
 ): WorkspaceTreeNode[] {
   const byId = new Map<string, WorkspaceTreeNode>();
   for (const r of rows) {
@@ -97,4 +112,61 @@ export function buildTree(
   roots.sort((a, b) => a.orderIndex - b.orderIndex);
   for (const r of roots) sortAndCount(r);
   return roots;
+}
+
+export type OutlineGroupId =
+  | "preliminary"
+  | "chapters"
+  | "references"
+  | "appendices";
+
+export type OutlineGroup = {
+  id: OutlineGroupId;
+  label: string;
+  nodes: WorkspaceTreeNode[];
+};
+
+const PRELIMINARY_PATTERNS = [
+  /title\s*page/i,
+  /declaration/i,
+  /acknowledgement/i,
+  /acknowledgment/i,
+  /dedication/i,
+  /abstract/i,
+  /table\s*of\s*contents/i,
+  /list\s*of\s*(figures|tables|abbreviations|acronyms)/i,
+  /certification/i,
+];
+
+const REFERENCES_PATTERNS = [/references?/i, /bibliography/i, /works\s*cited/i];
+const APPENDICES_PATTERNS = [/appendi(x|ces)/i, /annex/i];
+
+function groupIdForTitle(title: string): OutlineGroupId {
+  const t = title.trim();
+  if (PRELIMINARY_PATTERNS.some((re) => re.test(t))) return "preliminary";
+  if (REFERENCES_PATTERNS.some((re) => re.test(t))) return "references";
+  if (APPENDICES_PATTERNS.some((re) => re.test(t))) return "appendices";
+  return "chapters";
+}
+
+/**
+ * Group a section tree into the Document Outline groups shown in the
+ * workspace rail: Preliminary Pages / Chapters / References / Appendices.
+ * Heuristic only (title matching); anything unmatched stays in Chapters so
+ * nothing ever disappears from the outline.
+ */
+export function groupTreeForOutline(tree: WorkspaceTreeNode[]): OutlineGroup[] {
+  const groups: OutlineGroup[] = [
+    { id: "preliminary", label: "Preliminary Pages", nodes: [] },
+    { id: "chapters", label: "Chapters", nodes: [] },
+    { id: "references", label: "References", nodes: [] },
+    { id: "appendices", label: "Appendices", nodes: [] },
+  ];
+  const byId = new Map<OutlineGroupId, OutlineGroup>(
+    groups.map((g) => [g.id, g]),
+  );
+  for (const node of tree) {
+    byId.get(groupIdForTitle(node.title))?.nodes.push(node);
+  }
+  return groups.filter((g) => g.id === "chapters" || g.nodes.length > 0);
 }

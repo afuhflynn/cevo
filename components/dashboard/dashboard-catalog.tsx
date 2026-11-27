@@ -293,7 +293,7 @@ export function MilestonesFeed({
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <Link
-                      href={`/dashboard/projects/${a.projectId}`}
+                      href={`/projects/${a.projectId}/workspace`}
                       className="truncate font-medium underline-offset-4 hover:underline"
                     >
                       {a.projectTitle}
@@ -382,11 +382,7 @@ function ProjectCard({
           <div className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 flex-col gap-1">
               <Link
-                href={
-                  archived
-                    ? `/dashboard/projects/${project.id}`
-                    : `/dashboard/projects/${project.id}/workspace`
-                }
+                href={`/projects/${project.id}/workspace`}
                 className="truncate font-medium underline-offset-4 hover:underline"
               >
                 {project.title}

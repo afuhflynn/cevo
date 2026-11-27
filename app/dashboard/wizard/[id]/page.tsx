@@ -16,9 +16,7 @@ export default async function WizardPage({
   const { id } = await params;
   const sp = (await searchParams) ?? {};
   const rawStepValue = sp.step;
-  const rawStep = Array.isArray(rawStepValue)
-    ? rawStepValue[0]
-    : rawStepValue;
+  const rawStep = Array.isArray(rawStepValue) ? rawStepValue[0] : rawStepValue;
   const parsed = Number.parseInt(rawStep ?? "", 10);
   const initialStep =
     Number.isInteger(parsed) && parsed >= 1 && parsed <= 5 ? parsed : undefined;
@@ -27,7 +25,7 @@ export default async function WizardPage({
     notFound();
   }
   if (["APPROVED"].includes(session.status) && session.projectId) {
-    redirect(`/dashboard/projects/${session.projectId}`);
+    redirect(`/projects/${session.projectId}/workspace`);
   }
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-10 sm:px-6">

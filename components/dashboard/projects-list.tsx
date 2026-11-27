@@ -188,9 +188,7 @@ function ProjectRowMenu({
         />
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            render={
-              <Link href={`/dashboard/projects/${project.id}/workspace`} />
-            }
+            render={<Link href={`/projects/${project.id}/workspace`} />}
           >
             <ArrowRightIcon aria-hidden="true" />
             Open
@@ -279,7 +277,7 @@ function ProjectRow({
         <FileTextIcon className="size-4" />
       </span>
       <Link
-        href={`/dashboard/projects/${project.id}/workspace`}
+        href={`/projects/${project.id}/workspace`}
         className="truncate text-[15px] font-medium underline-offset-4 hover:underline"
       >
         {project.title}

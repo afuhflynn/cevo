@@ -1,6 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type Hit = {
   doi: string | null;
@@ -72,7 +82,11 @@ export function ResearchTab({
 }: {
   projectId: string;
   sectionId: string | null;
-  onInsertCitation: (sourceId: string, inlineText: string, anchorId: string) => void;
+  onInsertCitation: (
+    sourceId: string,
+    inlineText: string,
+    anchorId: string,
+  ) => void;
   readOnly?: boolean;
 }) {
   const [query, setQuery] = useState("");
@@ -90,10 +104,18 @@ export function ResearchTab({
   const [savingId, setSavingId] = useState<string | null>(null);
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  const [detail, setDetail] = useState<Record<string, {
-    abstract: string | null; pdfUrl: string | null; providerOrigin: string;
-  }>>({});
+  const [detail, setDetail] = useState<
+    Record<
+      string,
+      {
+        abstract: string | null;
+        pdfUrl: string | null;
+        providerOrigin: string;
+      }
+    >
+  >({});
   const [error, setError] = useState<string | null>(null);
+  const [unsaveTarget, setUnsaveTarget] = useState<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const runSearch = useCallback(
@@ -113,18 +135,26 @@ export function ResearchTab({
         );
         url.searchParams.set("q", trimmed);
         if (next) url.searchParams.set("cursor", next);
-        const res = await fetch(url.pathname + url.search, { cache: "no-store" });
+        const res = await fetch(url.pathname + url.search, {
+          cache: "no-store",
+        });
         const data = await res.json().catch(() => ({}));
         if (res.status === 429) {
-          setError("Search is capped at 30 per minute. Pause briefly, then try again.");
+          setError(
+            "Search is capped at 30 per minute. Pause briefly, then try again.",
+          );
           return;
         }
         if (!res.ok) {
           setError((data.error as string) ?? "Search failed. Try again.");
           return;
         }
-        setHits(next ? [...hits, ...((data.hits ?? []) as Hit[])] : ((data.hits ?? []) as Hit[]));
-        setNotices(((data.providerNotices ?? []) as Notice[]));
+        setHits((current) =>
+          next
+            ? [...current, ...((data.hits ?? []) as Hit[])]
+            : ((data.hits ?? []) as Hit[]),
+        );
+        setNotices((data.providerNotices ?? []) as Notice[]);
         setCursor((data.nextCursor as string | null) ?? null);
         setSearched(true);
       } catch {
@@ -133,7 +163,7 @@ export function ResearchTab({
         setSearching(false);
       }
     },
-    [projectId, hits],
+    [projectId],
   );
 
   useEffect(() => {
@@ -150,7 +180,7 @@ export function ResearchTab({
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [query, runSearch]);
 
   const loadLibrary = useCallback(
     async (next?: string | null) => {
@@ -162,7 +192,9 @@ export function ResearchTab({
         if (filter.trim()) url.searchParams.set("filter", filter.trim());
         if (tag.trim()) url.searchParams.set("tag", tag.trim());
         if (next) url.searchParams.set("cursor", next);
-        const res = await fetch(url.pathname + url.search, { cache: "no-store" });
+        const res = await fetch(url.pathname + url.search, {
+          cache: "no-store",
+        });
         if (!res.ok) return;
         const data = await res.json();
         const items = (data.links ?? []) as LibraryItem[];
@@ -219,7 +251,9 @@ export function ResearchTab({
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 429) {
-        setError("Save is capped at 60 per minute. Pause briefly, then try again.");
+        setError(
+          "Save is capped at 60 per minute. Pause briefly, then try again.",
+        );
         return;
       }
       if (res.status === 400) {
@@ -321,10 +355,6 @@ export function ResearchTab({
 
   async function handleUnsave(linkId: string) {
     if (readOnly) return;
-    const ok = window.confirm(
-      "Remove this source from the library? Existing chapter citations stay frozen.",
-    );
-    if (!ok) return;
     try {
       const res = await fetch(
         `/api/projects/${projectId}/research/sources/${linkId}`,
@@ -341,7 +371,7 @@ export function ResearchTab({
   }
 
   return (
-    <div className="cevo-research" aria-label="Verified research">
+    <section className="cevo-research" aria-label="Verified research">
       <p className="cevo-muted">
         Search verified papers, save them with notes, then insert deterministic
         citations into the open chapter.
@@ -371,9 +401,9 @@ export function ResearchTab({
         </p>
       )}
       {notices.map((n) => (
-        <p key={`${n.provider}-${n.code}`} role="status" className="cevo-muted">
+        <output key={`${n.provider}-${n.code}`} className="cevo-muted">
           {n.message}
-        </p>
+        </output>
       ))}
       {!searching && searched && hits.length === 0 && (
         <div className="cevo-empty">
@@ -393,7 +423,10 @@ export function ResearchTab({
                 <strong>{h.title}</strong>
               </p>
               <p className="cevo-muted">
-                {h.authors.slice(0, 4).map((a) => a.family).join(", ")}
+                {h.authors
+                  .slice(0, 4)
+                  .map((a) => a.family)
+                  .join(", ")}
                 {h.authors.length > 4 ? " et al." : ""} · {h.year ?? "n.d."}
                 {h.venue ? ` · ${h.venue}` : ""}
               </p>
@@ -440,7 +473,11 @@ export function ResearchTab({
         })}
       </ol>
       {cursor && (
-        <button type="button" onClick={() => runSearch(query, cursor)} disabled={searching}>
+        <button
+          type="button"
+          onClick={() => runSearch(query, cursor)}
+          disabled={searching}
+        >
           Load more results
         </button>
       )}
@@ -474,52 +511,71 @@ export function ResearchTab({
           </p>
         ) : (
           <ol>
-            {library.map((item) => (
-              <li key={item.id} className="cevo-research-saved">
-                <p>
-                  <strong>{item.source?.title ?? "Unlinked source"}</strong>
-                  {item.isPinned ? " 📌" : ""}
-                </p>
-                <p className="cevo-muted">
-                  {item.source?.authors.slice(0, 3).map((a) => a.family).join(", ")} ·{" "}
-                  {item.source?.year ?? "n.d."} · {badge(item.source?.verificationState ?? "")}
-                </p>
-                {item.studentNote && <p>{item.studentNote}</p>}
-                {item.tags.length > 0 && (
-                  <p className="cevo-muted">{item.tags.join(" · ")}</p>
-                )}
-                <div className="cevo-research-actions">
-                  <button type="button" onClick={() => handleDetail(item.id)}>
-                    {detail[item.id] ? "Hide detail" : "Detail"}
-                  </button>
-                  {!readOnly && sectionId && (
-                    <button type="button" onClick={() => handleInsert(item.sourceId)}>
-                      Insert citation
-                    </button>
+            {library.map((item) => {
+              const selectedDetail = detail[item.id];
+              return (
+                <li key={item.id} className="cevo-research-saved">
+                  <p>
+                    <strong>{item.source?.title ?? "Unlinked source"}</strong>
+                    {item.isPinned ? " 📌" : ""}
+                  </p>
+                  <p className="cevo-muted">
+                    {item.source?.authors
+                      .slice(0, 3)
+                      .map((a) => a.family)
+                      .join(", ")}{" "}
+                    · {item.source?.year ?? "n.d."} ·{" "}
+                    {badge(item.source?.verificationState ?? "")}
+                  </p>
+                  {item.studentNote && <p>{item.studentNote}</p>}
+                  {item.tags.length > 0 && (
+                    <p className="cevo-muted">{item.tags.join(" · ")}</p>
                   )}
-                  {!readOnly && (
-                    <button type="button" onClick={() => handleUnsave(item.id)}>
-                      Remove
+                  <div className="cevo-research-actions">
+                    <button type="button" onClick={() => handleDetail(item.id)}>
+                      {detail[item.id] ? "Hide detail" : "Detail"}
                     </button>
-                  )}
-                </div>
-                {detail[item.id] && (
-                  <div className="cevo-research-detail">
-                    <p className="cevo-muted">
-                      Origin: {detail[item.id]!.providerOrigin}
-                    </p>
-                    {detail[item.id]!.abstract && <p>{detail[item.id]!.abstract}</p>}
-                    {detail[item.id]!.pdfUrl && (
-                      <p>
-                        <a href={detail[item.id]!.pdfUrl!} target="_blank" rel="noreferrer">
-                          Open PDF
-                        </a>
-                      </p>
+                    {!readOnly && sectionId && (
+                      <button
+                        type="button"
+                        onClick={() => handleInsert(item.sourceId)}
+                      >
+                        Insert citation
+                      </button>
+                    )}
+                    {!readOnly && (
+                      <button
+                        type="button"
+                        onClick={() => setUnsaveTarget(item.id)}
+                      >
+                        Remove
+                      </button>
                     )}
                   </div>
-                )}
-              </li>
-            ))}
+                  {selectedDetail && (
+                    <div className="cevo-research-detail">
+                      <p className="cevo-muted">
+                        Origin: {selectedDetail.providerOrigin}
+                      </p>
+                      {selectedDetail.abstract && (
+                        <p>{selectedDetail.abstract}</p>
+                      )}
+                      {selectedDetail.pdfUrl && (
+                        <p>
+                          <a
+                            href={selectedDetail.pdfUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Open PDF
+                          </a>
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ol>
         )}
         {libCursor && (
@@ -531,7 +587,9 @@ export function ResearchTab({
       <div className="cevo-research-bib">
         <h3>Chapter references · {bib.length}</h3>
         {!sectionId ? (
-          <p className="cevo-muted">Open a chapter to see its reference list.</p>
+          <p className="cevo-muted">
+            Open a chapter to see its reference list.
+          </p>
         ) : bib.length === 0 ? (
           <p className="cevo-muted">
             No citations in this chapter yet. Insert one from the library above.
@@ -545,7 +603,10 @@ export function ResearchTab({
                   {c.inlineText} · {c.citationKey}
                 </p>
                 {!readOnly && (
-                  <button type="button" onClick={() => handleDeleteCitation(c.id)}>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCitation(c.id)}
+                  >
                     Remove citation
                   </button>
                 )}
@@ -554,6 +615,35 @@ export function ResearchTab({
           </ol>
         )}
       </div>
-    </div>
+
+      <AlertDialog
+        open={unsaveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setUnsaveTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove this source?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The source leaves the library. Existing chapter citations stay
+              frozen.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (unsaveTarget) void handleUnsave(unsaveTarget);
+                setUnsaveTarget(null);
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </section>
   );
 }

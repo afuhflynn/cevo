@@ -489,7 +489,7 @@ export function WizardClient({
       });
       const json = await res.json().catch(() => null);
       if (res.status === 409 && json?.projectId) {
-        router.push(`/dashboard/projects/${json.projectId}`);
+        router.push(`/projects/${json.projectId}/workspace`);
         return;
       }
       if (!res.ok) {
@@ -502,7 +502,7 @@ export function WizardClient({
         );
         return;
       }
-      router.push(`/dashboard/projects/${json.projectId}`);
+      router.push(`/projects/${json.projectId}/workspace`);
     } catch {
       setApproveError("Approval failed. No chapters were created; try again.");
     } finally {

@@ -1,6 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type FileRow = {
   id: string;
@@ -80,6 +90,7 @@ export function FilesTab({
   );
   const [previewLoading, setPreviewLoading] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<FileRow | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const loadFiles = useCallback(
@@ -224,8 +235,6 @@ export function FilesTab({
   }
 
   async function handleDelete(file: FileRow) {
-    if (!window.confirm(`Delete "${file.fileName}"? This cannot be undone.`))
-      return;
     setBusyId(file.id);
     try {
       const res = await fetch(`/api/projects/${projectId}/files/${file.id}`, {
@@ -355,11 +364,11 @@ export function FilesTab({
       ))}
 
       {loading ? (
-        <div className="flex flex-col gap-2" role="status" aria-label="Loading files">
+        <output className="flex flex-col gap-2" aria-label="Loading files">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-14 animate-pulse rounded-md bg-muted" />
           ))}
-        </div>
+        </output>
       ) : error ? (
         <div className="rounded-md border px-3 py-6 text-center text-xs text-muted-foreground">
           {error}
@@ -432,7 +441,7 @@ export function FilesTab({
                     <button
                       type="button"
                       disabled={busyId === f.id}
-                      onClick={() => void handleDelete(f)}
+                      onClick={() => setDeleteTarget(f)}
                       className="rounded px-2 py-1 text-xs text-destructive hover:bg-muted disabled:opacity-50"
                     >
                       Delete
@@ -477,7 +486,6 @@ export function FilesTab({
             </div>
             <div className="min-h-64 flex-1 overflow-auto p-2">
               {preview.file.mimeType.startsWith("image/") ? (
-                // biome-ignore lint/performance/noImgElement: signed preview URL, next/image cannot optimize remote signed URLs
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={preview.url}
@@ -508,6 +516,36 @@ export function FilesTab({
           </div>
         </div>
       )}
+
+      <AlertDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this file?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteTarget
+                ? `“${deleteTarget.fileName}” will be permanently deleted. This cannot be undone.`
+                : "This file will be permanently deleted."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (deleteTarget) void handleDelete(deleteTarget);
+                setDeleteTarget(null);
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

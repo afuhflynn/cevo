@@ -60,9 +60,7 @@ function ProjectGroup({
         <SidebarMenuSub>
           {projects.map((p) => (
             <SidebarMenuSubItem key={p.id}>
-              <SidebarMenuSubButton
-                href={`/dashboard/projects/${p.id}/workspace`}
-              >
+              <SidebarMenuSubButton href={`/projects/${p.id}/workspace`}>
                 <span>{p.title}</span>
               </SidebarMenuSubButton>
             </SidebarMenuSubItem>

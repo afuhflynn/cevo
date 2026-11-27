@@ -208,315 +208,188 @@
   }
 }
 
-.cevo-workspace {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+/* Workspace (document editor) — paper canvas + Tiptap element styles.
+   Panel layout/responsiveness is Tailwind in components; only the
+   document surface lives here. Legacy `cevo-*` tab helpers kept below
+   for research/review/export tabs until their own slices land. */
+.ws-canvas {
+  outline: none;
+  background: var(--muted);
+  padding: 1.25rem 0.75rem 3rem;
 }
-.cevo-ws-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.cevo-muted {
-  color: var(--muted-foreground);
-  font-size: 0.85rem;
-}
-.cevo-workspace-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.cevo-workspace-bar button {
-  border: 1px solid var(--border);
+
+.ws-canvas .tiptap {
+  outline: none;
   background: var(--card);
   color: var(--card-foreground);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
-  padding: 0.3rem 0.6rem;
-  font-size: 0.85rem;
-}
-.cevo-workspace-bar button:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-.cevo-mini {
-  margin-left: auto;
-  font-size: 0.8rem;
-  color: var(--muted-foreground);
-}
-.cevo-workspace-grid {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr) 300px;
-  gap: 0.75rem;
+  box-shadow: var(--shadow-sm);
+  max-width: 52rem;
   min-height: 60vh;
-}
-.cevo-rail-left {
-  border: 1px solid var(--border);
-  background: var(--card);
-  border-radius: 0.75rem;
-  padding: 0.6rem;
-  overflow: auto;
-  max-height: 75vh;
-}
-.cevo-rail-center {
-  border: 1px solid var(--border);
-  background: var(--card);
-  border-radius: 0.75rem;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-height: 60vh;
-}
-.cevo-inspector {
-  border: 1px solid var(--border);
-  background: var(--card);
-  border-radius: 0.75rem;
-  padding: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  max-height: 75vh;
-  overflow: auto;
-}
-.cevo-rail-right {
-  display: contents;
-}
-.cevo-inspector-block h3 {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted-foreground);
-  margin-bottom: 0.3rem;
-}
-.cevo-inspector-block ol {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-.cevo-inspector-block ol button {
-  text-align: left;
-  font-size: 0.85rem;
-  color: var(--foreground);
-}
-.cevo-inspector-block ol button:hover {
-  color: var(--primary);
-}
-.cevo-tree-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.cevo-tree-add {
-  font-size: 0.8rem;
-  color: var(--primary);
-}
-.cevo-tree-row {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  border-radius: 0.5rem;
-  padding: 0.25rem 0.3rem;
-}
-.cevo-tree-row.is-active {
-  background: var(--accent);
-}
-.cevo-tree-row.is-active .cevo-tree-name {
-  color: var(--accent-foreground);
-  font-weight: 600;
-}
-.cevo-tree-chevron {
-  width: 1.1rem;
-  color: var(--muted-foreground);
-}
-.cevo-tree-dash {
-  width: 1.1rem;
-  text-align: center;
-  color: var(--muted-foreground);
-}
-.cevo-bubble-ai {
-  color: var(--primary);
-  font-weight: 600;
-  font-size: 0.8rem;
-  padding: 0.2rem 0.45rem;
-}
-.cevo-tree-row:focus-within {
-  outline: 2px solid var(--ring);
-}
-.cevo-tree-title {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  min-width: 0;
-  text-align: left;
-}
-.cevo-tree-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.85rem;
-}
-.cevo-tree-count {
-  font-size: 0.7rem;
-  color: var(--muted-foreground);
-}
-.cevo-tree-input {
-  flex: 1;
-  border: 1px solid var(--input);
-  border-radius: 0.4rem;
-  padding: 0.15rem 0.4rem;
-  background: var(--background);
-}
-.cevo-tree-actions {
-  display: flex;
-  gap: 0.1rem;
-  opacity: 0.7;
-}
-.cevo-tree-actions button {
-  padding: 0.1rem 0.25rem;
-  border-radius: 0.3rem;
-  font-size: 0.75rem;
-}
-.cevo-tree-actions button:hover {
-  background: var(--muted);
-}
-.cevo-tree-actions button:focus-visible {
-  outline: 2px solid var(--ring);
-}
-.cevo-tree-empty {
-  font-size: 0.85rem;
-  color: var(--muted-foreground);
-}
-.cevo-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 0.5rem 0.6rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--card);
-}
-.cevo-tool-btn {
-  border: 1px solid var(--border);
-  background: var(--background);
-  border-radius: 0.4rem;
-  padding: 0.2rem 0.45rem;
-  font-size: 0.8rem;
-}
-.cevo-tool-btn[data-active] {
-  background: var(--primary);
-  color: var(--primary-foreground);
-  border-color: var(--primary);
-}
-.cevo-tool-btn:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 1px;
-}
-.cevo-tool-sep {
-  width: 1px;
-  height: 1.2rem;
-  background: var(--border);
-  margin: 0 0.2rem;
-}
-.cevo-bubble {
-  display: flex;
-  gap: 0.2rem;
-  background: var(--popover);
-  color: var(--popover-foreground);
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
-  padding: 0.3rem;
-  box-shadow: var(--shadow-md);
-}
-.cevo-bubble button {
-  padding: 0.2rem 0.45rem;
-  border-radius: 0.4rem;
-  font-size: 0.8rem;
-}
-.cevo-bubble button[data-active] {
-  background: var(--accent);
-}
-.cevo-canvas-scroll {
-  overflow: auto;
-  max-height: 70vh;
-}
-.cevo-canvas {
-  outline: none;
-}
-.cevo-canvas .tiptap {
-  padding: 2rem 2.5rem;
-  min-height: 50vh;
-  font-family: var(--font-serif, Georgia, serif);
+  margin: 0 auto;
+  padding: 2.5rem 3rem;
+  font-family: var(--font-sans, Inter, system-ui, sans-serif);
+  font-size: 1rem;
   line-height: 1.7;
 }
-.cevo-canvas .tiptap:focus {
+
+@media (min-width: 768px) {
+  .ws-canvas {
+    padding: 1.75rem 1.5rem 4rem;
+  }
+}
+
+.ws-canvas .tiptap:focus {
   outline: none;
 }
-.cevo-canvas .tiptap h1 {
-  font-size: 1.6rem;
-  font-weight: 700;
-  margin: 1.2em 0 0.5em;
+
+.ws-canvas .tiptap > :first-child {
+  margin-top: 0;
 }
-.cevo-canvas .tiptap h2 {
+
+.ws-canvas .tiptap h1 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 1.4em 0 0.6em;
+}
+
+.ws-canvas .tiptap h2 {
   font-size: 1.3rem;
   font-weight: 700;
+  line-height: 1.35;
+  margin: 1.2em 0 0.5em;
+}
+
+.ws-canvas .tiptap h3 {
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.4;
   margin: 1em 0 0.4em;
 }
-.cevo-canvas .tiptap h3 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  margin: 0.9em 0 0.3em;
+
+.ws-canvas .tiptap p {
+  margin: 0.65em 0;
 }
-.cevo-canvas .tiptap p {
-  margin: 0.6em 0;
+
+.ws-canvas .tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--muted-foreground);
+  pointer-events: none;
+  height: 0;
 }
-.cevo-canvas .tiptap blockquote {
+
+.ws-canvas .tiptap blockquote {
   border-left: 3px solid var(--border);
   padding-left: 1rem;
   color: var(--muted-foreground);
   margin: 1em 0;
 }
-.cevo-canvas .tiptap code {
+
+.ws-canvas .tiptap code {
   background: var(--muted);
   border-radius: 0.3rem;
   padding: 0.1rem 0.3rem;
   font-size: 0.85em;
 }
-.cevo-canvas .tiptap pre {
+
+.ws-canvas .tiptap pre {
   background: var(--muted);
   border-radius: 0.6rem;
   padding: 1rem;
   overflow: auto;
 }
-.cevo-canvas .tiptap a {
+
+.ws-canvas .tiptap a {
   color: var(--primary);
   text-decoration: underline;
 }
-.cevo-canvas .tiptap ul[data-type="taskList"] {
+
+.ws-canvas .tiptap ul,
+.ws-canvas .tiptap ol {
+  padding-left: 1.5rem;
+  margin: 0.65em 0;
+}
+
+.ws-canvas .tiptap ul[data-type="taskList"] {
   list-style: none;
   padding-left: 0;
 }
-.cevo-canvas .tiptap table {
+
+.ws-canvas .tiptap table {
   border-collapse: collapse;
   margin: 1em 0;
   width: 100%;
+  table-layout: fixed;
 }
-.cevo-canvas .tiptap th,
-.cevo-canvas .tiptap td {
+
+.ws-canvas .tiptap th,
+.ws-canvas .tiptap td {
   border: 1px solid var(--border);
   padding: 0.4rem 0.6rem;
+  min-width: 3rem;
+  vertical-align: top;
 }
-.cevo-canvas .tiptap th {
+
+.ws-canvas .tiptap th {
   background: var(--muted);
+  font-weight: 600;
 }
+
+.ws-canvas .tiptap .tableWrapper {
+  overflow-x: auto;
+}
+
+.ws-canvas .tiptap img.ws-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+.ws-canvas .tiptap figure.ws-figure {
+  margin: 1.25em 0;
+}
+
+.ws-canvas .tiptap figure.ws-figure > img.ws-image {
+  width: 100%;
+  border-radius: 0.5rem;
+}
+
+.ws-canvas .tiptap figcaption.ws-figcaption {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+  margin-top: 0.5rem;
+}
+
+.ws-canvas .tiptap .ws-page-break {
+  border-top: 2px dashed var(--border);
+  margin: 1.5rem 0;
+  position: relative;
+}
+
+.ws-canvas .tiptap .ws-page-break::after {
+  content: "Page break";
+  position: absolute;
+  top: -0.65rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--card);
+  padding: 0 0.6rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+
+.ws-canvas .tiptap .has-focus {
+  background: color-mix(in oklch, var(--primary) 4%, transparent);
+  border-radius: 0.25rem;
+}
+
+.ws-citation,
 .cevo-citation {
   background: var(--accent);
   color: var(--accent-foreground);
@@ -525,49 +398,29 @@
   font-size: 0.85em;
   cursor: pointer;
 }
-.cevo-save {
-  font-size: 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.1rem 0.6rem;
+
+.ws-canvas .tiptap [data-indent="1"] {
+  margin-left: 1.5rem;
 }
-.cevo-save-saved {
-  background: var(--accent);
+.ws-canvas .tiptap [data-indent="2"] {
+  margin-left: 3rem;
 }
-.cevo-save-saving {
-  background: var(--muted);
+.ws-canvas .tiptap [data-indent="3"] {
+  margin-left: 4.5rem;
 }
-.cevo-save-offline {
-  background: var(--secondary);
+.ws-canvas .tiptap [data-indent="4"] {
+  margin-left: 6rem;
 }
-.cevo-save-error {
-  background: var(--destructive);
-  color: var(--destructive-foreground);
+.ws-canvas .tiptap [data-indent="5"] {
+  margin-left: 7.5rem;
 }
-.cevo-save-retry {
-  text-decoration: underline;
+.ws-canvas .tiptap [data-indent="6"] {
+  margin-left: 9rem;
 }
-.cevo-conflict {
-  border: 1px solid var(--destructive);
-  background: var(--card);
-  border-radius: 0.6rem;
-  padding: 0.7rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-.cevo-conflict-actions {
-  display: flex;
-  gap: 0.5rem;
-}
-.cevo-conflict-actions button {
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  padding: 0.3rem 0.7rem;
-}
-.cevo-conflict-keep {
-  background: var(--primary);
-  color: var(--primary-foreground);
+
+.cevo-muted {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
 }
 .cevo-empty {
   padding: 3rem 2rem;
@@ -576,25 +429,6 @@
   flex-direction: column;
   gap: 0.6rem;
   align-items: center;
-}
-.cevo-canvas-fallback {
-  padding: 2rem;
-}
-@media (max-width: 1100px) {
-  .cevo-workspace-grid {
-    grid-template-columns: 280px minmax(0, 1fr);
-  }
-  .cevo-inspector {
-    display: none;
-  }
-}
-@media (max-width: 760px) {
-  .cevo-workspace-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cevo-rail-left {
-    max-height: none;
-  }
 }
 
 /* Onboarding ambient motion. All utilities are inert under
